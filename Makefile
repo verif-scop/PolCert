@@ -274,6 +274,9 @@ test-polopt-loop-suite: materialize-polopt-loop-suite
 
 test-polopt-generated: test-polopt-loop-suite
 
+test-negative-stride-export: polopt
+	bash tests/negative-stride-export/run.sh ./polopt
+
 test-iss-pluto-suite: polopt polcert.ini test-iss-multicut-adversarial test-iss-native
 	./polopt --validate-iss-pluto-suite
 

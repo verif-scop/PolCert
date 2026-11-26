@@ -1,0 +1,4 @@
+context(N);
+for i in range(0, N) {
+  A[i] = 1;
+}
