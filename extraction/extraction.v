@@ -80,6 +80,10 @@ Extract Inlined Constant Debugging.failwith =>
 
 Extraction Inline CoreAlarmed.Base.pure CoreAlarmed.Base.imp.
 
+(* Debugging.trace is the identity in the extracted code. Inlining it removes
+   the debug strings that callers (VPL CstrD.assume, alarms) build and discard. *)
+Extraction Inline Debugging.trace.
+
 
 Extract Constant location =>
 "{ lineno : int;
