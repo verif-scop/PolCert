@@ -437,7 +437,11 @@ let extract_vector_hint_from_outscop outscop_file =
   | [] -> None
   | hint :: _ -> Some hint
 
+(* Hints of the last mapping that have no kept schedule row. *)
+let unmapped_parallel_hints = ref 0
+
 let map_parallel_hints_to_canonical_dims outscop hints =
+  let mapped =
   List.filter_map
     (fun hint ->
       match
@@ -458,6 +462,9 @@ let map_parallel_hints_to_canonical_dims outscop hints =
       | None ->
           None)
     hints
+  in
+  unmapped_parallel_hints := List.length hints - List.length mapped;
+  mapped
 
 let run_pluto_scop_with_loop_hint extractor map_hints flags inscop =
   match implicit_pluto_control_file_error () with

@@ -107,6 +107,31 @@ let test_globally_zero_row fixture =
     let hint = mapped_hints "globally-zero-row" path in
     assert_hint "globally-zero-row" hint ~raw:2 ~canonical:1)
 
+(* A hint on a row that no statement keeps has no schedule coordinate.  The
+   mapping drops it but counts it: strict mode must not read it as "no hint". *)
+let test_unmapped_hint_counted fixture =
+  let case = "unmapped-hint-counted" in
+  let text =
+    read_file fixture
+    |> Str.global_replace
+         (Str.regexp_string "   0    0    0   -1    0    1    0    0    ## c3 == $i1")
+         "   0    0    0   -1    0    0    0    0    ## c3 == 0"
+    |> with_t3_parallel_hint ~case
+  in
+  with_temp_scop text (fun path ->
+    let scop = parse_scop case path in
+    let raw = Scheduler.extract_parallel_hints_from_outscop path in
+    (match Scheduler.map_parallel_hints_to_canonical_dims scop raw with
+     | [] -> ()
+     | hints ->
+         fail case "no mapped hint" (Printf.sprintf "%d mapped hints" (List.length hints)));
+    if !(Scheduler.unmapped_parallel_hints) <> 1 then
+      fail case "one unmapped hint"
+        (Printf.sprintf "%d unmapped hints" !(Scheduler.unmapped_parallel_hints));
+    if List.length raw <> 1 then
+      fail case "one raw hint" (Printf.sprintf "%d raw hints" (List.length raw));
+    pass case "dropped hint is counted")
+
 let test_pluto_c_independence fixture =
   let text = read_file fixture |> with_t3_parallel_hint ~case:"pluto-c-independent" in
   with_temp_scop text (fun path ->
@@ -235,6 +260,7 @@ let () =
   in
   test_nonzero_scalar_row fixture;
   test_globally_zero_row fixture;
+  test_unmapped_hint_counted fixture;
   test_pluto_c_independence fixture;
   test_phase_schedule_passthrough fixture;
   test_candidate_scope_restoration ();

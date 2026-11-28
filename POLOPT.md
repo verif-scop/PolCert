@@ -60,8 +60,12 @@ and `--intratileopt` routes separately validate the affine change after tiling.
 `--parallel` follows Pluto's hints. The validator checks independence between
 different iterations with the same enclosing schedule prefix. Accepted
 coordinates produce `parallel for`; uncertifiable hints can leave a sequential
-result. `--parallel-strict` requires a certifiable hinted coordinate. A certified
-singleton loop is safe but does not demonstrate useful parallelism.
+result. If Pluto proposes a parallel loop, `--parallel-strict` requires exactly
+that loop to be certified; otherwise it exits with status 1 and
+`[parallel-validation] status=rejected`, with no other coordinate and no dropped
+hint. If Pluto proposes no parallel loop, strict mode has nothing to enforce and
+behaves as without the flag. A certified singleton loop is safe but does not
+demonstrate useful parallelism.
 
 `--multipar` requests multiple hinted coordinates. `--parallel-current d`
 instead selects a zero-based canonical padded schedule coordinate explicitly.

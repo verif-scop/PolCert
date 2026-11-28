@@ -104,8 +104,10 @@ produce a rejected proposal for a particular input.
 ### Parallel and Vector Execution
 
 `--parallel` follows Pluto's loop hints and emits `parallel for` only after the
-checked doall/parallel validator certifies a dimension. `--parallel-strict`
-requires a certifiable hinted dimension. `--multipar` asks the same route to
+checked doall/parallel validator certifies a dimension. If Pluto proposes a
+parallel loop, `--parallel-strict` requires exactly that loop to be certified
+and otherwise fails; if Pluto proposes none, it behaves as without the flag.
+`--multipar` asks the same route to
 certify all selected hinted coordinates.
 
 `--parallel-current d` bypasses hint selection and asks the extracted compiler

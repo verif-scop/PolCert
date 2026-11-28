@@ -112,8 +112,9 @@ let usage prog =
       "                       with or without `--notile`\n";
       "                       In Pluto-compatible mode, --multipar enables checked\n";
       "                       schedule coordinates when the validator accepts them\n";
-      "  --parallel-strict : with `--parallel`, require the certified parallel loop to be the\n";
-      "                       Pluto-hinted dimension; reject if that dimension is not certifiable\n";
+      "  --parallel-strict : with `--parallel`, if Pluto proposes a parallel loop, certify exactly\n";
+      "                       that loop or fail (exit 1; no other coordinate, no dropped hint);\n";
+      "                       if Pluto proposes none, behave as without this flag\n";
       "  --parallel-current d : theorem-aligned verified `parallel for` on padded\n";
       "                         schedule coordinate d (legacy option name); supported on identity, affine-only, and full\n";
       "                         tiled paths, including their `--iss` variants and the\n";

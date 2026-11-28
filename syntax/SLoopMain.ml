@@ -2137,6 +2137,28 @@ let try_verified_proposed_parallel_compile route loop proposed_opt dim =
       parallel_candidate_debug "scope=phase reason=affine-rejected";
       None
 
+(* [--parallel-strict] constrains the loop Pluto proposes: that loop must be
+   certified, with no other coordinate and no dropped hint.  When Pluto's
+   scheduling succeeded and proposed no parallel loop (no hint, and none lost
+   for lack of a schedule coordinate) there is nothing to enforce and the
+   route is the non-strict one.  A failed or malformed scheduling keeps
+   strict.  The counter is that of the hinted Pluto call behind the snapshot,
+   the last such call of every route. *)
+let parallel_hint_strictness route after_scop hinted_dims =
+  match route.SLoopRoute.execution_family with
+  | SLoopRoute.PlutoParallelHint { strict; _ } ->
+      let unmapped = !Scheduler.unmapped_parallel_hints in
+      let no_hint =
+        Option.is_some after_scop && hinted_dims = [] && unmapped = 0
+      in
+      parallel_candidate_debug (Printf.sprintf
+        "strict=%b hints=[%s] unmapped=%d scheduling=%s no-hint=%b"
+        strict (String.concat "," (List.map string_of_int hinted_dims))
+        unmapped (if Option.is_some after_scop then "ok" else "failed")
+        no_hint);
+      strict && not no_hint
+  | _ -> false
+
 let run_verified_hinted_parallel_optimization_with
     ?hint_snapshot
     ?proposal_compile
@@ -2146,11 +2168,7 @@ let run_verified_hinted_parallel_optimization_with
     parallel_scop_and_hint_dims_of_route ?hint_snapshot route loop
   in
   let hinted_dims = unique_ints hinted_dims in
-  let strict =
-    match route.SLoopRoute.execution_family with
-    | SLoopRoute.PlutoParallelHint { strict; _ } -> strict
-    | _ -> false
-  in
+  let strict = parallel_hint_strictness route after_scop hinted_dims in
   let candidates =
     if strict then
       hinted_dims
@@ -2250,11 +2268,7 @@ let run_verified_hinted_multipar_parallel_optimization_with
     parallel_scop_and_hint_dims_of_route ?hint_snapshot route loop
   in
   let hinted_dims = unique_ints hinted_dims in
-  let strict =
-    match route.SLoopRoute.execution_family with
-    | SLoopRoute.PlutoParallelHint { strict; _ } -> strict
-    | _ -> false
-  in
+  let strict = parallel_hint_strictness route after_scop hinted_dims in
   let candidates =
     if strict then
       hinted_dims
