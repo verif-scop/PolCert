@@ -317,7 +317,7 @@ let isIncl: ('c pedraCert) * t -> (bool * ('c list)) option
    and [l] is the list of certificates corresponding to [p']
    NB: there is no test in the frontend for this last case !
 *)
-let add: ('c pedraCert) * ('c list) -> (t option) * ('c list)
+let add_oracle: ('c pedraCert) * ('c list) -> (t option) * ('c list)
 = function (p, fc) ->   
   let lcf = cstrLCF_from_frontend p.lcf in
   let ip = import lcf p.backend p.cert in
@@ -327,8 +327,48 @@ let add: ('c pedraCert) * ('c list) -> (t option) * ('c list)
      let (p', ce) = export p0 in
      (Some p', ce)
   | Pol.Contrad ce -> 
-     (None, [ce]);;
-     
+     (None, [ce])
+
+(* Cache of [add]. The key is the whole input of the oracle, marshaled without sharing
+   (backend polyhedron, certificates, constraints) and compared as a string, so a hit
+   returns the answer [add_oracle] gave to an identical question. The certificate factory
+   [p.lcf] (closures, not marshaled) must be the one of the first call, else no cache.
+   Nothing the frontend does with the answer is skipped (PedraQ.CstrD.assume,
+   Cs.isContrad, ExactCs.checkCs, ...).
+   POLCERT_ORACLE_CACHE: unset = at most [default_limit] entries (all dropped when full);
+   an integer n = at most n entries; 0 or any non-integer (e.g. "off") = no cache. *)
+let default_limit = 100000
+
+let limit: int
+= match Sys.getenv_opt "POLCERT_ORACLE_CACHE" with
+  | None -> default_limit
+  | Some s -> (match int_of_string_opt s with Some n -> n | None -> 0)
+
+let table: (string, Obj.t) Hashtbl.t = Hashtbl.create 1024
+let first_lcf: Obj.t option ref = ref None
+
+let key: ('c pedraCert) * ('c list) -> string option
+= fun (p, fc) ->
+  let same_lcf = match !first_lcf with
+    | None -> first_lcf := Some (Obj.repr p.lcf); true
+    | Some l -> l == Obj.repr p.lcf in
+  if limit > 0 && same_lcf then
+    (try Some (Marshal.to_string (p.backend, p.cert, fc) [Marshal.No_sharing]) with Invalid_argument _ -> None)
+  else None
+
+let add: ('c pedraCert) * ('c list) -> (t option) * ('c list)
+= fun (p, fc) ->
+  match key (p, fc) with
+  | None -> add_oracle (p, fc)
+  | Some k ->
+     (match Hashtbl.find_opt table k with
+      | Some res -> Obj.obj res
+      | None ->
+         let res = add_oracle (p, fc) in
+         if Hashtbl.length table >= limit then Hashtbl.reset table;
+         Hashtbl.add table k (Obj.repr res);
+         res)
+
 let meet: ('c pedraCert) * (t * 'c list) -> (t option) * ('c list)
 = function (p1, (p2, cert2)) ->
   let lcf = cstrLCF_from_frontend p1.lcf in

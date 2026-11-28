@@ -62,6 +62,10 @@ GLPK, GMP, Eigen, and the pinned Coq/OCaml versions. Build the pinned fixed
 and GLPK enabled. `POLCERT_PLUTO` selects the optimizer used by the driver;
 test and Evaluation runners have their own producer options, including
 `--pluto` and `--polycc`. Check the runner's `--help` when using native paths.
+`POLCERT_ORACLE_CACHE` sets the size of the answer cache of the VPL `add`
+oracle (`VPL/ocaml/src/coq_ml/PedraQOracles.ml`): unset means at most 100000
+entries (all dropped when full), an integer n at most n entries, and `0` or a
+non-integer such as `off` no cache. It does not change the output.
 Historical bug tests additionally need
 the pinned `buggy` checkout and `POLCERT_BUGGY_ROOT`.
 
