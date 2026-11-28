@@ -32,7 +32,7 @@ val cToCstrC: Cs.t -> CstrC.Cstr.t
 val cstrCPr: CstrC.Cstr.t -> string
 
 (* PedraQBackend API *)
-type t = unit Pol.t
+type t
 type 'c pedraCert = (t, CstrC.Cstr.t, 'c) CstrLCF.pedraInput
 
 val top: t

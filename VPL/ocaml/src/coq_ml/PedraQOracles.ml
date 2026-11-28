@@ -162,7 +162,14 @@ open CstrLCF
 
 let debug = false
 
-type 'c pedraCert = (unit Pol.t, CstrC.Cstr.t, 'c) CstrLCF.pedraInput
+(* A backend polyhedron carries an [id], unique in the process: it keys the cache of [add] below. *)
+type t = { pol: unit Pol.t; id: int }
+
+let mk_t: unit Pol.t -> t
+= let next = ref 0 in
+  fun pol -> incr next; { pol = pol; id = !next }
+
+type 'c pedraCert = (t, CstrC.Cstr.t, 'c) CstrLCF.pedraInput
 
 let cstrLCF_from_frontend: (CstrC.Cstr.t, 'c) CstrLCF.cstrLCF -> 'c Cert.t
 = fun lcf ->
@@ -268,10 +275,8 @@ let export: 'c Pol.t -> (unit Pol.t) * ('c list)
 (* Actual beginning of the API implementation *)
 (**********************************************)
 
-type t = unit Pol.t
-
 let top: t
-= Pol.top
+= mk_t Pol.top
 
 (* [isEmpty p]
  - returns [None]  (if [p] is not empty) 
@@ -300,8 +305,8 @@ NB: in the current implementation, case [is_triv=true] can not happen !
 let isIncl: ('c pedraCert) * t -> (bool * ('c list)) option
 = function (p1, p2) ->
   let lcf = cstrLCF_from_frontend p1.lcf in
-  let ip1 = import lcf p1.backend p1.cert in
-  match Pol.incl lcf ip1 p2 with
+  let ip1 = import lcf p1.backend.pol p1.cert in
+  match Pol.incl lcf ip1 p2.pol with
   | Pol.NoIncl -> None
   | Pol.Incl cert -> Some (false, List.rev_append cert [])
 
@@ -320,23 +325,23 @@ let isIncl: ('c pedraCert) * t -> (bool * ('c list)) option
 let add_oracle: ('c pedraCert) * ('c list) -> (t option) * ('c list)
 = function (p, fc) ->   
   let lcf = cstrLCF_from_frontend p.lcf in
-  let ip = import lcf p.backend p.cert in
+  let ip = import lcf p.backend.pol p.cert in
   let ic = direct_import p.lcf fc in
   match Pol.addM lcf ip ic with
   | Pol.Added p0 -> 
      let (p', ce) = export p0 in
-     (Some p', ce)
+     (Some (mk_t p'), ce)
   | Pol.Contrad ce -> 
      (None, [ce])
 
-(* Cache of [add]. The key is the whole input of the oracle, marshaled without sharing
-   (backend polyhedron, certificates, constraints) and compared as a string, so a hit
-   returns the answer [add_oracle] gave to an identical question. The certificate factory
-   [p.lcf] (closures, not marshaled) must be the one of the first call, else no cache.
-   Nothing the frontend does with the answer is skipped (PedraQ.CstrD.assume,
-   Cs.isContrad, ExactCs.checkCs, ...).
+(* Cache of [add]. A hit returns the answer [add_oracle] gave earlier to the same question:
+   the same polyhedron object (so equal contents), the same [lcf], equal certificates
+   and equal constraints (compared structurally). Nothing the frontend does with the
+   answer is skipped (PedraQ.CstrD.assume, ConsSet.Cs.isContrad, ExactCs.checkCs, ...).
    POLCERT_ORACLE_CACHE: unset = at most [default_limit] entries (all dropped when full);
    an integer n = at most n entries; 0 or any non-integer (e.g. "off") = no cache. *)
+type entry = { e_pol: t; e_lcf: Obj.t; e_cert: Obj.t; e_fc: Obj.t; e_res: Obj.t }
+
 let default_limit = 100000
 
 let limit: int
@@ -344,40 +349,41 @@ let limit: int
   | None -> default_limit
   | Some s -> (match int_of_string_opt s with Some n -> n | None -> 0)
 
-let table: (string, Obj.t) Hashtbl.t = Hashtbl.create 1024
-let first_lcf: Obj.t option ref = ref None
+let table: (int, entry) Hashtbl.t = Hashtbl.create 1024
+let size = ref 0
 
-let key: ('c pedraCert) * ('c list) -> string option
-= fun (p, fc) ->
-  let same_lcf = match !first_lcf with
-    | None -> first_lcf := Some (Obj.repr p.lcf); true
-    | Some l -> l == Obj.repr p.lcf in
-  if limit > 0 && same_lcf then
-    (try Some (Marshal.to_string (p.backend, p.cert, fc) [Marshal.No_sharing]) with Invalid_argument _ -> None)
-  else None
+let rec same: 'a list -> 'a list -> bool
+= fun l1 l2 -> l1 == l2 ||
+  match (l1, l2) with
+  | ([], []) -> true
+  | (x :: l1, y :: l2) -> (x == y || (try compare x y = 0 with Invalid_argument _ -> false)) && same l1 l2
+  | _ -> false
 
 let add: ('c pedraCert) * ('c list) -> (t option) * ('c list)
 = fun (p, fc) ->
-  match key (p, fc) with
-  | None -> add_oracle (p, fc)
-  | Some k ->
-     (match Hashtbl.find_opt table k with
-      | Some res -> Obj.obj res
-      | None ->
-         let res = add_oracle (p, fc) in
-         if Hashtbl.length table >= limit then Hashtbl.reset table;
-         Hashtbl.add table k (Obj.repr res);
-         res)
+  if limit <= 0 then add_oracle (p, fc) else
+  let key = Hashtbl.hash (p.backend.id, Hashtbl.hash_param 40 100 fc) in
+  let hit e = e.e_pol == p.backend && e.e_lcf == Obj.repr p.lcf
+              && same (Obj.obj e.e_cert) p.cert && same (Obj.obj e.e_fc) fc in
+  match List.find_opt hit (Hashtbl.find_all table key) with
+  | Some e -> Obj.obj e.e_res
+  | None ->
+     let res = add_oracle (p, fc) in
+     if !size >= limit then (Hashtbl.reset table; size := 0);
+     Hashtbl.add table key { e_pol = p.backend; e_lcf = Obj.repr p.lcf; e_cert = Obj.repr p.cert;
+                             e_fc = Obj.repr fc; e_res = Obj.repr res };
+     incr size;
+     res
 
 let meet: ('c pedraCert) * (t * 'c list) -> (t option) * ('c list)
 = function (p1, (p2, cert2)) ->
   let lcf = cstrLCF_from_frontend p1.lcf in
-  let ip1 = import lcf p1.backend p1.cert in
-  let ip2 = import lcf p2 cert2 in
+  let ip1 = import lcf p1.backend.pol p1.cert in
+  let ip2 = import lcf p2.pol cert2 in
   match Pol.meet lcf ip1 ip2 with
   | Pol.Added p0 -> 
      let (p', ce) = export p0 in
-     (Some p', ce)
+     (Some (mk_t p'), ce)
   | Pol.Contrad ce -> 
      (None, [ce])
 
@@ -390,12 +396,12 @@ let join: ('c1 pedraCert) * ('c2 pedraCert) -> (t * (('c1 list) * ('c2 list)))
 = fun (p1, p2) ->
   let lcf1 = cstrLCF_from_frontend p1.lcf in
   let lcf2 = cstrLCF_from_frontend p2.lcf in
-  let ip1 =  import lcf1 p1.backend p1.cert in
-  let ip2 =  import lcf2 p2.backend p2.cert in
+  let ip1 =  import lcf1 p1.backend.pol p1.cert in
+  let ip2 =  import lcf2 p2.backend.pol p2.cert in
   let (p1, p2) = Pol.join lcf1 lcf2 ip1 ip2 in
   let (p, ce1) = export p1 in
   let (_, ce2) = export p2 in
-  (p, (ce1, ce2))
+  (mk_t p, (ce1, ce2))
 
 
 (* [project p x] returns [(p,l)] 
@@ -407,9 +413,10 @@ let join: ('c1 pedraCert) * ('c2 pedraCert) -> (t * (('c1 list) * ('c2 list)))
 let project: ('c pedraCert) * ProgVar.PVar.t -> t * ('c list)
 = fun (p, x) ->
   let lcf = cstrLCF_from_frontend p.lcf in
-  let ip = import lcf p.backend p.cert in
+  let ip = import lcf p.backend.pol p.cert in
   let x' = progVarToVar x in
-  export (Pol.project lcf ip x')
+  let (p', ce) = export (Pol.project lcf ip x') in
+  (mk_t p', ce)
 
 (* [rename ((x,y),p1)]
    - assumes that [y] is a variable fresh in p1 
@@ -417,11 +424,11 @@ let project: ('c pedraCert) * ProgVar.PVar.t -> t * ('c list)
    - returns [p1] where [x] has been renamed in [x]
 *)
 let rename: (ProgVar.PVar.t * ProgVar.PVar.t) * t -> t
-= fun ((x,y),p) -> Pol.rename trivLCF (progVarToVar x) (progVarToVar y) p
+= fun ((x,y),p) -> mk_t (Pol.rename trivLCF (progVarToVar x) (progVarToVar y) p.pol)
 
 (* printing function for the frontend *)
 let pr: t -> char list
-= fun p -> CoqPr.stringTr (Pol.to_string_raw p)
+= fun p -> CoqPr.stringTr (Pol.to_string_raw p.pol)
 
 let widen: t * t -> t * ConsSet.Cs.t
 = unimplemented "widen"
@@ -451,7 +458,7 @@ let getItv: 'c pedraCert * LinTerm.LinQ.t -> 'c CstrLCF.itvT
   let lt = ltToVec lt in
   (* Printf.printf "getItv %s\n" (Vec.to_string Var.to_string lt); *)
   let lcf = cstrLCF_from_frontend p.lcf in
-  let ip = import lcf p.backend p.cert in
+  let ip = import lcf p.backend.pol p.cert in
   let (itv, lpf, upf) = Pol.itvize lcf ip lt in
   {
     CstrLCF.low = bToBnd (Pol.get_low itv) lpf;
@@ -463,7 +470,7 @@ let getUpperBound: 'c pedraCert * LinTerm.LinQ.t -> 'c CstrLCF.bndT
   let lt = ltToVec lt in
   (* Printf.printf "getUpperBound %s\n" (Vec.to_string Var.to_string lt); *)
   let lcf = cstrLCF_from_frontend p.lcf in
-  let ip = import lcf p.backend p.cert in
+  let ip = import lcf p.backend.pol p.cert in
   let (b, pf) = Pol.getUpperBound lcf ip lt in
   bToBnd b pf
 
@@ -472,11 +479,11 @@ let getLowerBound: 'c pedraCert * LinTerm.LinQ.t -> 'c CstrLCF.bndT
   let lt = ltToVec lt in
   (* Printf.printf "getLowerBound %s\n" (Vec.to_string Var.to_string lt); *)
   let lcf = cstrLCF_from_frontend p.lcf in
-  let ip = import lcf p.backend p.cert in
+  let ip = import lcf p.backend.pol p.cert in
   let (b, pf) = Pol.getLowerBound lcf ip lt in
   bToBnd b pf
 
 let export_backend_rep (p, (a, u)) = 
-  (p,
+  (p.pol,
    (fun x -> progVarToVar (a (varToProgVar x))),
    (fun x -> progVarToVar (u (varToProgVar x))))
