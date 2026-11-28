@@ -180,7 +180,7 @@ let optimize_route_of_config (cfg : SLoopConfig.config) =
           PlutoVectorHint { strict = cfg.force_vector_strict }
         else if cfg.force_parallel then
           PlutoParallelHint {
-            strict = cfg.force_parallel_strict;
+            strict = not cfg.force_parallel_search;
             multiple = cfg.force_multipar;
           }
         else
@@ -226,6 +226,8 @@ let normalize (cfg : SLoopConfig.config) =
           "optimization-route flags (--identity, --notile, --iss, --diamond-tile, --parallel, and --vector) cannot be combined with standalone validation actions"
       else if cfg.force_parallel_strict then
         Error "--parallel-strict cannot be combined with standalone validation actions"
+      else if cfg.force_parallel_search then
+        Error "--parallel-search cannot be combined with standalone validation actions"
       else if has_parallel_current cfg then
         Error "--parallel-current cannot be combined with standalone validation actions"
       else if cfg.force_vector_strict then
@@ -268,6 +270,10 @@ let normalize (cfg : SLoopConfig.config) =
           "sequential --iss --identity is not a verified compiler route; add --tile or a checked parallel/vector consumer"
       else if cfg.force_parallel_strict && not cfg.force_parallel then
         Error "--parallel-strict requires --parallel"
+      else if cfg.force_parallel_search && not cfg.force_parallel then
+        Error "--parallel-search requires --parallel"
+      else if cfg.force_parallel_search && cfg.force_parallel_strict then
+        Error "--parallel-search and --parallel-strict select contradictory modes"
       else if cfg.force_vector_strict && not cfg.force_vector then
         Error "--vector-strict requires --vector"
       else if cfg.force_parallel && cfg.force_identity && not cfg.pluto_tile_seen then

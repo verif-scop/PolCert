@@ -164,7 +164,7 @@ def check_manifest(path: Path) -> None:
         if ("--parallel" in args or "--parallel-current" in args) and "parallel for" not in " ".join(needles):
             raise AssertionError(f"{name}: parallel variant lacks a parallel loop assertion")
         if "--multipar" in args:
-            required_parallel = 1 if "--parallel-strict" in args else 2
+            required_parallel = 2 if "--parallel-search" in args else 1
             if string_counts(check, "stdout_min_counts").get("parallel for", 0) < required_parallel:
                 raise AssertionError(
                     f"{name}: multipar variant must require at least "

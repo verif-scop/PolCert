@@ -182,7 +182,7 @@
     {
       "name": "second-level-identity-multipar-band",
       "fixture": "symbolic-independent-2d",
-      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--nodiamond-tile", "--parallel", "--multipar", "--innerpar", "--second-level-tile", "--identity-tiled"],
+      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--nodiamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--second-level-tile", "--identity-tiled"],
       "expect": "success",
       "needles": ["parallel for", "/ 256", "8 *", "32 *"],
       "stdout_min_counts": {"parallel for": 2},
@@ -194,7 +194,7 @@
     {
       "name": "second-level-identity-multipar-iss-band",
       "fixture": "symbolic-independent-2d",
-      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--nodiamond-tile", "--parallel", "--multipar", "--innerpar", "--second-level-tile", "--identity-tiled", "--iss"],
+      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--nodiamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--second-level-tile", "--identity-tiled", "--iss"],
       "expect": "success",
       "needles": ["parallel for", "/ 256", "8 *", "32 *"],
       "stdout_min_counts": {"parallel for": 2},
@@ -310,7 +310,7 @@
     {
       "name": "second-level-multipar-band",
       "fixture": "symbolic-independent-2d",
-      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--nodiamond-tile", "--parallel", "--multipar", "--innerpar", "--second-level-tile"],
+      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--nodiamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--second-level-tile"],
       "expect": "success",
       "needles": ["parallel for", "/ 256", "8 *", "32 *"],
       "stdout_min_counts": {"parallel for": 2},
@@ -322,7 +322,7 @@
     {
       "name": "second-level-multipar-iss-band",
       "fixture": "symbolic-independent-2d",
-      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--nodiamond-tile", "--parallel", "--multipar", "--innerpar", "--second-level-tile", "--iss"],
+      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--nodiamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--second-level-tile", "--iss"],
       "expect": "success",
       "needles": ["parallel for", "/ 256", "8 *", "32 *"],
       "stdout_min_counts": {"parallel for": 2},
@@ -514,26 +514,26 @@
     {
       "name": "second-level-diamond-multipar-band",
       "fixture": "diamond-parallel",
-      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--diamond-tile", "--parallel", "--multipar", "--innerpar", "--second-level-tile"],
+      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--second-level-tile"],
       "expect": "success",
       "needles": ["parallel for", "32 *"],
       "stdout_min_counts": {"parallel for": 2},
       "stderr_needles": ["[tiling-validation] route=permutable-band"],
       "stderr_counts": {"[tiling-validation] route=permutable-band": 1},
       "stderr_absent_needles": ["fallback", "[alarm]"],
-      "differs_from_args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--diamond-tile", "--parallel", "--multipar", "--innerpar"]
+      "differs_from_args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar"]
     },
     {
       "name": "second-level-diamond-multipar-iss-band",
       "fixture": "diamond-parallel",
-      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--diamond-tile", "--parallel", "--multipar", "--innerpar", "--second-level-tile", "--iss"],
+      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--second-level-tile", "--iss"],
       "expect": "success",
       "needles": ["parallel for", "32 *"],
       "stdout_min_counts": {"parallel for": 2},
       "stderr_needles": ["[tiling-validation] route=permutable-band"],
       "stderr_counts": {"[tiling-validation] route=permutable-band": 1},
       "stderr_absent_needles": ["fallback", "[alarm]"],
-      "differs_from_args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--diamond-tile", "--parallel", "--multipar", "--innerpar", "--iss"]
+      "differs_from_args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--iss"]
     },
     {
       "name": "second-level-full-diamond-parallel-band",
@@ -561,26 +561,26 @@
     {
       "name": "second-level-full-diamond-multipar-band",
       "fixture": "diamond-parallel",
-      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--full-diamond-tile", "--parallel", "--multipar", "--innerpar", "--second-level-tile"],
+      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--full-diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--second-level-tile"],
       "expect": "success",
       "needles": ["parallel for", "32 *"],
       "stdout_min_counts": {"parallel for": 2},
       "stderr_needles": ["[tiling-validation] route=permutable-band"],
       "stderr_counts": {"[tiling-validation] route=permutable-band": 1},
       "stderr_absent_needles": ["fallback", "[alarm]"],
-      "differs_from_args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--full-diamond-tile", "--parallel", "--multipar", "--innerpar"]
+      "differs_from_args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--full-diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar"]
     },
     {
       "name": "second-level-full-diamond-multipar-iss-band",
       "fixture": "diamond-parallel",
-      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--full-diamond-tile", "--parallel", "--multipar", "--innerpar", "--second-level-tile", "--iss"],
+      "args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--full-diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--second-level-tile", "--iss"],
       "expect": "success",
       "needles": ["parallel for", "32 *"],
       "stdout_min_counts": {"parallel for": 2},
       "stderr_needles": ["[tiling-validation] route=permutable-band"],
       "stderr_counts": {"[tiling-validation] route=permutable-band": 1},
       "stderr_absent_needles": ["fallback", "[alarm]"],
-      "differs_from_args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--full-diamond-tile", "--parallel", "--multipar", "--innerpar", "--iss"]
+      "differs_from_args": ["--tile", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--rar", "--full-diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--iss"]
     },
     {
       "name": "second-level-full-diamond-parallel-iss-band",

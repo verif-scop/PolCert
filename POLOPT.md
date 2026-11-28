@@ -54,18 +54,19 @@ and `--intratileopt` routes separately validate the affine change after tiling.
 
 ```sh
 ./polopt --parallel tests/polopt-generated/inputs/matmul.loop
-./polopt --parallel --parallel-strict tests/polopt-generated/inputs/matmul.loop
+./polopt --parallel --parallel-search tests/polopt-generated/inputs/matmul.loop
 ```
 
 `--parallel` follows Pluto's hints. The validator checks independence between
-different iterations with the same enclosing schedule prefix. Accepted
-coordinates produce `parallel for`; uncertifiable hints can leave a sequential
-result. If Pluto proposes a parallel loop, `--parallel-strict` requires exactly
-that loop to be certified; otherwise it exits with status 1 and
+different iterations with the same enclosing schedule prefix. Every loop Pluto
+proposes must be certified as proposed; otherwise polopt exits with status 1 and
 `[parallel-validation] status=rejected`, with no other coordinate and no dropped
-hint. If Pluto proposes no parallel loop, strict mode has nothing to enforce and
-behaves as without the flag. A certified singleton loop is safe but does not
-demonstrate useful parallelism.
+hint. If Pluto proposes no parallel loop, the result is sequential and
+compilation succeeds. `--parallel-strict` is a synonym kept for scripts.
+`--parallel-search` restores the former fallback: if a hint is not certified,
+other schedule coordinates are tried and the result may be sequential code. It
+is not part of the verified claims and is slower. A certified singleton loop is
+safe but does not demonstrate useful parallelism.
 
 `--multipar` requests multiple hinted coordinates. `--parallel-current d`
 instead selects a zero-based canonical padded schedule coordinate explicitly.

@@ -425,6 +425,7 @@ def check_malformed_tiling_with_hinted_consumers(
             "parallel",
             (
                 "--parallel",
+                "--parallel-search",
                 "--innerpar",
                 "--smartfuse",
                 "--nointratileopt",
@@ -451,6 +452,7 @@ def check_malformed_tiling_with_hinted_consumers(
             (
                 "--parallel",
                 "--multipar",
+                "--parallel-search",
                 "--innerpar",
                 "--smartfuse",
                 "--nointratileopt",

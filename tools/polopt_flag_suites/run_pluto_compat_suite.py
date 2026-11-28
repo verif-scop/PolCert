@@ -824,7 +824,7 @@ CHECKS = [
     ),
     Check(
         "parallel-multipar",
-        [*FLAGS, "--nodiamond-tile", "--parallel", "--multipar", "--innerpar"],
+        [*FLAGS, "--nodiamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar"],
         NODEP,
         True,
         "== Optimized Loop ==",
@@ -841,11 +841,11 @@ CHECKS = [
         "pluto oracle flags: --smartfuse --rar --multipar",
         effect_needles=("parallel for i0",),
         effect_absent=("parallel for i2",),
-        differs_from_args=(tuple([*FLAGS, "--nodiamond-tile", "--parallel", "--multipar", "--innerpar"]),),
+        differs_from_args=(tuple([*FLAGS, "--nodiamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar"]),),
     ),
     Check(
         "parallel-multipar-three-dims",
-        ["--notile", "--smartfuse", "--nointratileopt", "--nodiamond-tile", "--noprevector", "--nounrolljam", "--rar", "--parallel", "--multipar", "--innerpar"],
+        ["--notile", "--smartfuse", "--nointratileopt", "--nodiamond-tile", "--noprevector", "--nounrolljam", "--rar", "--parallel", "--multipar", "--parallel-search", "--innerpar"],
         TRIPLE_NODEP,
         True,
         "== Optimized Loop ==",
@@ -876,7 +876,7 @@ CHECKS = [
     ),
     Check(
         "second-level-parallel-multipar",
-        [*FLAGS, "--nodiamond-tile", "--parallel", "--multipar", "--innerpar", "--second-level-tile"],
+        [*FLAGS, "--nodiamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--second-level-tile"],
         SYMBOLIC_SECOND_LEVEL,
         True,
         "== Optimized Loop ==",
@@ -896,7 +896,7 @@ CHECKS = [
     ),
     Check(
         "second-level-parallel-multipar-iss",
-        [*FLAGS, "--nodiamond-tile", "--parallel", "--multipar", "--innerpar", "--second-level-tile", "--iss"],
+        [*FLAGS, "--nodiamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--second-level-tile", "--iss"],
         SYMBOLIC_SECOND_LEVEL,
         True,
         "== Optimized Loop ==",
@@ -954,7 +954,7 @@ CHECKS = [
     ),
     Check(
         "diamond-parallel-multipar",
-        [*FLAGS, "--diamond-tile", "--parallel", "--multipar", "--innerpar"],
+        [*FLAGS, "--diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar"],
         DIAMOND_PARALLEL_BATCH,
         True,
         "== Optimized Loop ==",
@@ -971,7 +971,7 @@ CHECKS = [
         "pluto oracle flags: --smartfuse --rar --multipar",
         effect_needles=("parallel for i0", "i4 + (-1 * i5)"),
         effect_absent=("parallel for i5",),
-        differs_from_args=(tuple([*FLAGS, "--diamond-tile", "--parallel", "--multipar", "--innerpar"]),),
+        differs_from_args=(tuple([*FLAGS, "--diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar"]),),
     ),
     Check(
         "diamond-iss-parallel",
@@ -1015,7 +1015,7 @@ CHECKS = [
     ),
     Check(
         "diamond-iss-parallel-multipar",
-        [*FLAGS, "--diamond-tile", "--parallel", "--multipar", "--innerpar", "--iss"],
+        [*FLAGS, "--diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--iss"],
         DIAMOND_PARALLEL_BATCH,
         True,
         "== Optimized Loop ==",
@@ -1130,7 +1130,7 @@ CHECKS = [
     ),
     Check(
         "full-diamond-multipar",
-        [*FLAGS, "--full-diamond-tile", "--parallel", "--multipar", "--innerpar"],
+        [*FLAGS, "--full-diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar"],
         DIAMOND_PARALLEL_BATCH,
         True,
         "== Optimized Loop ==",
@@ -1139,7 +1139,7 @@ CHECKS = [
     ),
     Check(
         "full-diamond-multipar-iss",
-        [*FLAGS, "--full-diamond-tile", "--parallel", "--multipar", "--innerpar", "--iss"],
+        [*FLAGS, "--full-diamond-tile", "--parallel", "--multipar", "--parallel-search", "--innerpar", "--iss"],
         DIAMOND_PARALLEL_BATCH,
         True,
         "== Optimized Loop ==",
@@ -1662,7 +1662,7 @@ CHECKS = [
     ),
     Check(
         "identity-tiled-multipar",
-        IDENTITY_TILED_MULTIPAR,
+        [*IDENTITY_TILED_MULTIPAR, "--parallel-search"],
         MATMUL_INIT,
         True,
         "== Optimized Loop ==",
@@ -1681,7 +1681,7 @@ CHECKS = [
         effect_needles=("parallel for i0", "32 *", "/ 32"),
         effect_absent=("parallel for i1",),
         tiling_route="permutable-band",
-        differs_from_args=(tuple(IDENTITY_TILED_MULTIPAR),),
+        differs_from_args=(tuple([*IDENTITY_TILED_MULTIPAR, "--parallel-search"]),),
     ),
     Check(
         "identity-tiled-iss",

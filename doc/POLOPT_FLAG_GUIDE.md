@@ -104,9 +104,11 @@ produce a rejected proposal for a particular input.
 ### Parallel and Vector Execution
 
 `--parallel` follows Pluto's loop hints and emits `parallel for` only after the
-checked doall/parallel validator certifies a dimension. If Pluto proposes a
-parallel loop, `--parallel-strict` requires exactly that loop to be certified
-and otherwise fails; if Pluto proposes none, it behaves as without the flag.
+checked doall/parallel validator certifies a dimension. Every loop Pluto
+proposes must be certified as proposed, otherwise polopt fails (exit 1); if
+Pluto proposes none, the result is sequential. `--parallel-strict` is a synonym.
+`--parallel-search` tries other coordinates and may fall back to sequential code
+when a hint is not certified (not part of the verified claims, slower).
 `--multipar` asks the same route to
 certify all selected hinted coordinates.
 
@@ -198,7 +200,8 @@ It also rejects routes with no matching verified composition:
 | `--second-level-tile --notile` | two-level tiling requires a tiling phase |
 | `--second-level-tile --identity` without `--tile` | identity does not imply tiling |
 | diamond with `--identity` or `--notile` | diamond needs affine/skew scheduling and tiling |
-| `--parallel-strict` without `--parallel` | strictness refines the hinted parallel route |
+| `--parallel-strict` or `--parallel-search` without `--parallel` | both refine the hinted parallel route |
+| `--parallel-strict` with `--parallel-search` | contradictory modes |
 | `--vector-strict` without `--vector` | strictness refines the hinted vector route |
 | `--multipar` without `--parallel` | multipar refines the hinted parallel route |
 | hinted and explicit parallel/vector options together | they select different execution families |

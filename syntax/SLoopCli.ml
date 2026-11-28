@@ -17,6 +17,7 @@ type config = SLoopConfig.config = {
   mutable force_const_unroll : bool;
   mutable force_parallel : bool;
   mutable force_parallel_strict : bool;
+  mutable force_parallel_search : bool;
   mutable force_multipar : bool;
   mutable parallel_current_dim : int option;
   mutable force_vector : bool;
@@ -56,7 +57,7 @@ let usage prog =
   String.concat ""
     [
       Printf.sprintf
-        "Usage: %s [--dump-input] [--dump-extracted-openscop] [--dump-scheduled-openscop] [--debug-scheduler] [--extract-only|--extract-strengthened-only] [--profile-stages] [--identity] [--identity-tiled] [--notile] [--iss] [--second-level-tile] [--diamond-tile] [--full-diamond-tile] [--intratileopt|--nointratileopt] [--rar] [--const-unroll] [--parallel] [--parallel-strict] [--parallel-current <dim>] [--vector] [--vector-strict] [--vector-current <dim>] <file.loop>\n"
+        "Usage: %s [--dump-input] [--dump-extracted-openscop] [--dump-scheduled-openscop] [--debug-scheduler] [--extract-only|--extract-strengthened-only] [--profile-stages] [--identity] [--identity-tiled] [--notile] [--iss] [--second-level-tile] [--diamond-tile] [--full-diamond-tile] [--intratileopt|--nointratileopt] [--rar] [--const-unroll] [--parallel] [--parallel-strict|--parallel-search] [--parallel-current <dim>] [--vector] [--vector-strict] [--vector-current <dim>] <file.loop>\n"
         prog;
       Printf.sprintf
         "       %s --pluto-compat [--explain] [--dry-run] <Pluto-like optimizer flags> <file.loop>\n"
@@ -109,12 +110,14 @@ let usage prog =
       "                       sequential loops; parallel annotations are preserved\n";
       "  --parallel        : experimental verified `parallel for` route driven by Pluto `--parallel`\n";
       "                       loop hints; supported on both the default and `--iss` pipelines,\n";
-      "                       with or without `--notile`\n";
-      "                       In Pluto-compatible mode, --multipar enables checked\n";
-      "                       schedule coordinates when the validator accepts them\n";
-      "  --parallel-strict : with `--parallel`, if Pluto proposes a parallel loop, certify exactly\n";
-      "                       that loop or fail (exit 1; no other coordinate, no dropped hint);\n";
-      "                       if Pluto proposes none, behave as without this flag\n";
+      "                       with or without `--notile`. Every loop Pluto proposes must be\n";
+      "                       certified (exit 1 otherwise; no other coordinate, no dropped\n";
+      "                       hint); if Pluto proposes none, the result is sequential\n";
+      "                       In Pluto-compatible mode, --multipar requests all hinted coordinates\n";
+      "  --parallel-strict : synonym for the behavior of `--parallel` described above\n";
+      "  --parallel-search : with `--parallel`, when a hint is not certified try other schedule\n";
+      "                       coordinates and fall back to sequential code; not part of the\n";
+      "                       verified claims, slower\n";
       "  --parallel-current d : theorem-aligned verified `parallel for` on padded\n";
       "                         schedule coordinate d (legacy option name); supported on identity, affine-only, and full\n";
       "                         tiled paths, including their `--iss` variants and the\n";
@@ -139,7 +142,7 @@ let usage prog =
       Printf.sprintf "  %s --full-diamond-tile file.loop    # stronger diamond producer mode over the same checked route\n" prog;
       Printf.sprintf "  %s --intratileopt file.loop         # checked tiling plus intra-tile loop reordering\n" prog;
       Printf.sprintf "  %s --parallel file.loop             # Pluto-hinted verified parallel path\n" prog;
-      Printf.sprintf "  %s --parallel --parallel-strict file.loop\n" prog;
+      Printf.sprintf "  %s --parallel --parallel-search file.loop   # not part of the verified claims, slower\n" prog;
       Printf.sprintf "  %s --parallel-current 0 file.loop   # theorem-aligned explicit schedule-coordinate parallel path\n" prog;
       Printf.sprintf "  %s --vector-current 0 file.loop     # theorem-aligned explicit schedule-coordinate vector path\n" prog;
       Printf.sprintf "  %s --diamond-tile --parallel-current 0 file.loop\n" prog;
@@ -435,6 +438,7 @@ let pluto_polopt_args cfg =
   end;
   if cfg.force_parallel then args := !args @ ["--parallel"];
   if cfg.force_parallel_strict then args := !args @ ["--parallel-strict"];
+  if cfg.force_parallel_search then args := !args @ ["--parallel-search"];
   if cfg.force_vector then args := !args @ ["--vector"];
   if cfg.force_vector_strict then args := !args @ ["--vector-strict"];
   if cfg.force_const_unroll then args := !args @ ["--const-unroll"];
@@ -619,6 +623,7 @@ let parse_args () : config =
       force_const_unroll = false;
       force_parallel = false;
       force_parallel_strict = false;
+      force_parallel_search = false;
       force_multipar = false;
       parallel_current_dim = None;
       force_vector = false;
@@ -749,6 +754,7 @@ let parse_args () : config =
           add_pluto_note cfg "--innerpar passed to Pluto's checked tile-schedule oracle; the resulting parallel hint is independently certified";
           go (i + 1)
       | "--parallel-strict" -> cfg.force_parallel_strict <- true; go (i + 1)
+      | "--parallel-search" -> cfg.force_parallel_search <- true; go (i + 1)
       | "--vector" | "--vectorize" ->
           cfg.force_vector <- true;
           cfg.pluto_prevector_seen <- true;

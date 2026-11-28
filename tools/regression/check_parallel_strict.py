@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Contract of `--parallel --parallel-strict`.
+"""Contract of `--parallel` (strict by default; `--parallel-strict` is a synonym).
 
-If Pluto proposes a parallel loop, strict mode certifies exactly that loop or
-fails with exit 1.  If Pluto proposes none, strict mode behaves as `--parallel`.
-The first part runs programs on which Pluto proposes no parallel loop; the
-second injects a hint on a dependence-carrying loop (Pluto itself is run
-unchanged, only its `<loop>` extension is replaced), which strict mode must
-reject and the default mode may drop.
+If Pluto proposes a parallel loop, exactly that loop is certified or polopt
+fails with exit 1.  If Pluto proposes none, the result is sequential and the
+compilation succeeds.  `--parallel-search` keeps the former fallback.  The
+first part runs programs on which Pluto proposes no parallel loop; the second
+injects a hint on a dependence-carrying loop (Pluto itself is run unchanged,
+only its `<loop>` extension is replaced), which the default mode must reject
+and `--parallel-search` drops to sequential code.
 """
 
 from __future__ import annotations
@@ -78,7 +79,7 @@ def main() -> int:
         wrapper.chmod(wrapper.stat().st_mode | stat.S_IXUSR)
         injected = {**env, "POLCERT_PLUTO": str(wrapper), "POLCERT_STRICT_REAL_PLUTO": pluto}
 
-        # Pluto proposes no parallel loop: strict mode is the default mode.
+        # Pluto proposes no parallel loop: success, sequential, in every mode.
         for name, program in (("recurrence", RECURRENCE), ("seq", SEQ)):
             for route, rflags in ROUTES.items():
                 for form, fflags in FORMS.items():
@@ -86,36 +87,48 @@ def main() -> int:
                     base = [POLOPT, *rflags, "--parallel", *fflags]
                     rc0, out0 = run([*base, program], env, work)
                     rc1, out1 = run([*base, "--parallel-strict", program], env, work)
+                    rc2, out2 = run([*base, "--parallel-search", program], env, work)
                     require(rc0 == 0, f"{label}: default mode failed (exit {rc0}):\n{out0}")
-                    require(rc1 == 0, f"{label}: strict mode failed (exit {rc1}):\n{out1}")
-                    require("status=rejected" not in out1, f"{label}: strict mode reported a rejection:\n{out1}")
-                    require(out1 == out0, f"{label}: strict output differs from default output")
-                    require("parallel for" not in out1, f"{label}: unexpected parallel loop:\n{out1}")
-                    print(f"[parallel-strict] PASS {label}: exit 0, output equal to default mode")
+                    require("status=rejected" not in out0, f"{label}: default mode reported a rejection:\n{out0}")
+                    require(rc1 == 0 and out1 == out0, f"{label}: --parallel-strict differs from --parallel:\n{out1}")
+                    require(rc2 == 0 and out2 == out0, f"{label}: --parallel-search differs from --parallel:\n{out2}")
+                    require("parallel for" not in out0, f"{label}: unexpected parallel loop:\n{out0}")
+                    print(f"[parallel-strict] PASS {label}: exit 0, sequential, same output with --parallel-strict and --parallel-search")
                     cases += 1
 
-        # Pluto proposes a loop that carries a dependence: strict mode fails.
+        # Pluto proposes a loop that carries a dependence: the default mode and
+        # --parallel-strict fail, --parallel-search drops the hint.
         for route, rflags in ROUTES.items():
             for form, fflags in FORMS.items():
                 label = f"rejected-hint recurrence {route} {form}"
                 base = [POLOPT, *rflags, "--parallel", *fflags]
                 rc0, out0 = run([*base, RECURRENCE], injected, work)
                 rc1, out1 = run([*base, "--parallel-strict", RECURRENCE], injected, work)
-                require(rc0 == 0, f"{label}: default mode failed (exit {rc0}):\n{out0}")
-                require(SKIPPED in out0 and "parallel for" not in out0,
-                        f"{label}: default mode did not drop the hint to sequential code:\n{out0}")
-                require(rc1 == 1, f"{label}: strict mode exit {rc1}, expected 1:\n{out1}")
-                require(REJECTED in out1, f"{label}: strict rejection not reported:\n{out1}")
-                require("== Optimized Loop ==" not in out1, f"{label}: strict mode printed a loop:\n{out1}")
-                print(f"[parallel-strict] PASS {label}: default exit 0, strict exit 1")
+                rc2, out2 = run([*base, "--parallel-search", RECURRENCE], injected, work)
+                for mode, rc, out in (("default", rc0, out0), ("--parallel-strict", rc1, out1)):
+                    require(rc == 1, f"{label}: {mode} exit {rc}, expected 1:\n{out}")
+                    require(REJECTED in out, f"{label}: {mode} rejection not reported:\n{out}")
+                    require("== Optimized Loop ==" not in out, f"{label}: {mode} printed a loop:\n{out}")
+                require(rc2 == 0 and SKIPPED in out2 and "parallel for" not in out2,
+                        f"{label}: --parallel-search did not drop the hint to sequential code:\n{out2}")
+                print(f"[parallel-strict] PASS {label}: default and --parallel-strict exit 1, --parallel-search exit 0")
                 cases += 1
 
         # A certifiable hint is unaffected.
-        rc, out = run([POLOPT, *ROUTES["notile"], "--parallel", "--parallel-strict", MATMUL], env, work)
-        require(rc == 0 and "parallel for" in out and "status=rejected" not in out,
-                f"matmul strict failed (exit {rc}):\n{out}")
-        print("[parallel-strict] PASS certifiable hint matmul notile: exit 0, parallel for")
+        rc, out = run([POLOPT, *ROUTES["notile"], "--parallel", MATMUL], env, work)
+        rc1, out1 = run([POLOPT, *ROUTES["notile"], "--parallel", "--parallel-strict", MATMUL], env, work)
+        require(rc == 0 and "parallel for" in out and "status=rejected" not in out and out1 == out,
+                f"matmul failed (exit {rc}):\n{out}")
+        print("[parallel-strict] PASS certifiable hint matmul notile: exit 0, parallel for, same with --parallel-strict")
         cases += 1
+
+        # Flag combinations.
+        for args, needle in ((["--parallel-search"], "--parallel-search requires --parallel"),
+                             (["--parallel", "--parallel-strict", "--parallel-search"], "contradictory")):
+            rc, out = run([POLOPT, *args, RECURRENCE], env, work)
+            require(rc != 0 and needle in out, f"{' '.join(args)}: expected rejection '{needle}' (exit {rc}):\n{out}")
+            print(f"[parallel-strict] PASS {' '.join(args)}: rejected")
+            cases += 1
     print(f"[parallel-strict] OK ({cases} cases)")
     return 0
 
