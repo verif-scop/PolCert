@@ -64,6 +64,7 @@ polyhedral models.
 | Compiler and proofs | [Verified pipeline](doc/VERIFIED_PIPELINE.md), [proof reading guide](doc/PROOF_READING_GUIDE.md) |
 | Implementation interfaces | [Driver and flags](doc/POLOPT_FLAG_GUIDE.md), [Pluto interface](doc/PLUTO_INTERFACE.md) |
 | Tests and experiments | [Testing](doc/TESTING.md), [Evaluation](doc/EVALUATION.md) |
+| Project | [Changelog](CHANGELOG.md), [third-party code](THIRD_PARTY.md), [future work: memoization](doc/FUTURE_WORK_MEMOIZATION.md) |
 
 Default CI builds the proofs and tools and runs regressions. Full Evaluation
 experiments are manual. Builds pin the fixed Pluto revision in
