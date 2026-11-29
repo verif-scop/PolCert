@@ -15,14 +15,15 @@ tiles while all source values remain within signed 32-bit range. The original
 program prints `310235039`. The runner requires at least one of five
 four-thread executions of Pluto's output to differ from this reference.
 
-PolCert accepts the legal rectangular tiling in non-strict mode. The runner
-compares every array cell with the source Loop's result and checks that each
-reached parallel loop executes at most one iteration. This permits safe
-singleton parallel loops while keeping dependence-carrying loops sequential.
-Strict mode may reject an uncertifiable hint without emitting optimized Loop,
-or accept a result that passes the same singleton and complete-state checks.
-Neither mode must follow a fixed branch solely because of the producer's
-schedule layout.
+PolCert accepts the legal rectangular tiling under the default `--parallel`.
+The runner compares every array cell with the source Loop's result and checks
+that each reached parallel loop executes at most one iteration. This permits
+safe singleton parallel loops while keeping dependence-carrying loops
+sequential. The runner also runs `--parallel-strict`, a synonym of the default
+that is kept for scripts. That run may reject an uncertifiable hint without
+emitting optimized Loop, or accept a result that passes the same singleton and
+complete-state checks. Neither run must follow a fixed branch solely because of
+the producer's schedule layout.
 
 A separate strict negative test changes only the producer's loop-hint metadata,
 preserving all domain, schedule, and access relations. Before inserting the

@@ -151,8 +151,9 @@ and storage-changing transformations require further treatment.
 
 ## Acceptance and Rejection
 
-A failed required validation stage stops compilation. Non-strict parallel
-hints may instead leave a sequential result; the
+A failed required validation stage stops compilation. This includes a loop
+that Pluto proposes for parallel execution but the validator cannot certify.
+The opt-in `--parallel-search` may instead leave a sequential result; the
 [user guide](../POLOPT.md#parallel-and-vector-output) describes this behavior.
 
 Acceptance is sound, but some legal proposals can be rejected. VPL checks

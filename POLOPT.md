@@ -130,8 +130,10 @@ producer options explicitly.
 For `--parallel --unrolljam`, PolCert first transforms sequential loop IR, then
 re-extracts it and obtains fresh parallel certificates. This requires an
 affine-extractable result: symbolic block/remainder bounds involving division,
-`min`, or `max` can prevent re-extraction. Non-strict hinted mode may return the
-verified sequential result. Vector output is unsupported.
+`min`, or `max` can prevent re-extraction. If a proposed loop cannot be
+certified on the transformed result, the default strict `--parallel` rejects the
+compilation; `--parallel-search` may return the verified sequential result
+instead. Vector output is unsupported.
 
 The parallel composition uses hinted `--parallel`, not `--parallel-current`:
 the explicit-coordinate dispatch does not run the jam postpass. See

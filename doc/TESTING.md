@@ -40,8 +40,11 @@ Run inside the [development environment](../ENVIRONMENT.md) after building:
 | Diamond tiling | `make test-diamond-tiling-suite` | Required tiling and schedule effects observed |
 | Parallel code generation | `make test-parallel-current-suite` | Correct coordinate annotated; dependent loops rejected |
 | Scoped hints | `make test-parallel-scope` | Local hints do not certify unrelated statements |
+| Strict `--parallel` | `make test-parallel-strict` | Pluto's proposed loops are certified or polopt exits 1; `--parallel-search` keeps the sequential fallback |
 | Serialized tiled bodies | `make test-tiling-body-roundtrip` | Equivalent forms accepted; changed instructions rejected |
 | Vector annotations | `make test-vector-current-suite` | Certified innermost loops annotated |
+| Standalone `polcert --require` | `make test-polcert-require` | Each `--require` value selects the expected exit status on Pluto's skew schedule |
+| OpenScop export of strided loops | `make test-negative-stride-export` | Descending and strided loops are exported over their domain iterators |
 | ISS | `make test-iss-pluto-suite test-iss-pluto-live-suite` | Complete partitions accepted; invalid partitions rejected |
 | CLI combinations and postpasses | `make test-pluto-compat-suite` | Dispatch, effects, and unsupported combinations match the checks |
 | Generated input corpus | `make test-polopt-loop-suite` | Materialized outputs satisfy the strict manifest |

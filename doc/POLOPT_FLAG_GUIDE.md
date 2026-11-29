@@ -110,7 +110,10 @@ Pluto proposes none, the result is sequential. `--parallel-strict` is a synonym.
 `--parallel-search` tries other coordinates and may fall back to sequential code
 when a hint is not certified (not part of the verified claims, slower).
 `--multipar` asks the same route to
-certify all selected hinted coordinates.
+certify all selected hinted coordinates. `POLCERT_PARALLEL_DEBUG=1` adds
+`[parallel-validation]` lines on stderr that show Pluto's hinted coordinates,
+the hints that map to no schedule coordinate, and each candidate coordinate
+tried.
 
 `--parallel-current d` bypasses hint selection and asks the extracted compiler
 to certify padded schedule coordinate `d`. The word `current` is retained for
