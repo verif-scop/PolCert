@@ -4,7 +4,7 @@ All notable changes to PolCert are listed here, newest first. The previous
 state of `main` is commit `ca1ae319` (2026-09-07). The version is recorded in
 [`VERSION`](VERSION).
 
-## Unreleased (2026.12-rc1)
+## 2026.12 (2026-11-29)
 
 ### Changed
 
