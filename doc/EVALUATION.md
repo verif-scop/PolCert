@@ -8,8 +8,8 @@ inputs and configurations. Historical optimizer defects are covered by the
 Run commands from the repository root inside the
 [built development environment](../ENVIRONMENT.md). Each invocation requires
 a new output directory outside `evaluation/`. Full experiments are manual;
-default CI checks the consistency of their inputs and tooling. Published
-measurements remain in the release package.
+default CI checks the consistency of their inputs and tooling. The repository
+holds inputs, manifests, and tools, not measurement results.
 
 ## Optimization Retention
 
