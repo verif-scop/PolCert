@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare genuine source-domain partitions in the iss-supplement inputs.
+"""Compare genuine source-domain partitions in the iss-additional inputs.
 
 Reverse inputs (`iss_review` absent or `half-domain`): both independently
 compiled outputs must split assignment sites at the same half-domain cut. The
@@ -87,7 +87,7 @@ def expand_statement_macros(code):
 def review_case(case, target, helper, periodic):
     raw = json.loads((case / 'result.json').read_text())
     selected = select_candidate(case)
-    row = {'id': raw['id'], 'cohort': 'iss-supplement', 'effect': 'iss',
+    row = {'id': raw['id'], 'cohort': 'iss-additional', 'effect': 'iss',
            'source_sha256': raw['source_sha256'], 'producer_status': 'unknown',
            'retention_status': 'requires-partition-review'}
     if selected['status'] != 'selected':
@@ -165,12 +165,12 @@ def main():
     report = {'measurement_run_sha256': sha(args.raw / 'run-provenance.json'),
               'script_sha256': sha(Path(__file__)), 'fixture_harness_sha256': sha(path),
               'periodic_harness_sha256': sha(periodic_path), 'rows': []}
-    for record in sorted((args.raw / 'iss-supplement/cases').glob('*/result.json')):
+    for record in sorted((args.raw / 'iss-additional/cases').glob('*/result.json')):
         try:
             row = review_case(record.parent, args.output / record.parent.name, helper, periodic)
         except (ValueError, OSError, subprocess.TimeoutExpired) as error:
             raw = json.loads(record.read_text())
-            row = {'id': raw['id'], 'cohort': 'iss-supplement', 'effect': 'iss',
+            row = {'id': raw['id'], 'cohort': 'iss-additional', 'effect': 'iss',
                    'source_sha256': raw['source_sha256'], 'retention_status': 'measurement-error', 'error': str(error)}
         report['rows'].append(row)
         (args.output / 'review.json').write_text(json.dumps(report, indent=2) + '\n')

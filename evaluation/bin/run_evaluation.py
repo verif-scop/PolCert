@@ -104,7 +104,7 @@ def run_retention(args, package):
                    "--raw", str(args.output / "raw"), "--source-root", str(args.source),
                    "--output", str(args.output / "reviews"), "--workers", str(args.observer_workers)]
         execute(command, args.output / "observations.log")
-        if any(c["cohort"] == "iss-supplement" for c in plan["collections"]):
+        if any(c["cohort"] == "iss-additional" for c in plan["collections"]):
             execute([sys.executable, str(scripts / "review_paired_iss.py"), "--raw", str(args.output / "raw"),
                      "--source-root", str(args.source), "--output", str(args.output / "iss-review")],
                     args.output / "iss-observations.log")

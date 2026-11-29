@@ -78,7 +78,7 @@ def analyze_case(case, source_root, reuse_traces_from=None):
                             retained = "sampled-retained"
                 elif family == "parallelization":
                     # Loop counts cannot establish which source iterations
-                    # execute together. The fresh membership reviewer supplies
+                    # execute together. The fresh membership review supplies
                     # the effect judgment; this preliminary trace does not.
                     retained = "requires-parallel-membership-comparison"
                 elif family == "iss":

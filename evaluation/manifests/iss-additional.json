@@ -1731,7 +1731,7 @@
       "source_sha256": "451e5b181b7d816c2fe93ba025d829eae9db0629f0d77f9b2eab49eceef1f003"
     }
   ],
-  "cohort": "iss-supplement",
+  "cohort": "iss-additional",
   "comparison": "independent Pluto baseline versus final PolCert output",
   "schema_version": 1
 }

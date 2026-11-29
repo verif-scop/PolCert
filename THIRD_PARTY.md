@@ -16,7 +16,7 @@ PolCert's [LICENSE](LICENSE) does not replace licenses of bundled components.
 | Pluto-derived benchmark inputs | `tests/`, `evaluation/inputs/` | [Pluto MIT license](licenses/Pluto-MIT.txt) and source notices |
 
 Evaluation manifests record the original loop-corpus path for each kernel.
-Content-addressed filenames preserve the experiment input bytes. Supplementary
+Content-addressed filenames preserve the experiment input bytes. Additional
 examples retain any additional attribution in their source comments.
 Pluto itself and its dependencies are fetched at pinned commits by the
 Dockerfile; their licenses remain in their respective checkouts.

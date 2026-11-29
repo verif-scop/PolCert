@@ -88,7 +88,7 @@
       "source_sha256": "d93ce3647463961bec6d9fbb29a889b18fccec80511fa41158081552eaf9dfb3"
     }
   ],
-  "cohort": "diamond-supplement",
+  "cohort": "diamond-additional",
   "comparison": "independent Pluto baseline versus final PolCert output",
   "schema_version": 1
 }

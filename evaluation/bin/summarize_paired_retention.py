@@ -12,8 +12,8 @@ from retention_baseline import validate_baseline
 TARGETS = {'affine': 'affine', 'rectangular': 'rectangular_tiling', 'two-level': 'two_level_tiling',
            'diamond': 'diamond_tiling', 'iss': 'iss', 'parallel': 'parallelization'}
 PRIMARY = {'affine': ['primary-affine'], 'rectangular_tiling': ['primary-rectangular'],
-           'two_level_tiling': ['primary-two-level'], 'diamond_tiling': ['primary-diamond', 'diamond-supplement'],
-           'iss': ['primary-iss', 'iss-supplement'], 'parallelization': ['standard-parallel']}
+           'two_level_tiling': ['primary-two-level'], 'diamond_tiling': ['primary-diamond', 'diamond-additional'],
+           'iss': ['primary-iss', 'iss-additional'], 'parallelization': ['standard-parallel']}
 RETAINED = {'sampled-retained', 'sampled-source-instance-retained', 'statically-retained', 'paired-partition-retained'}
 UNAVAILABLE_BASELINES = {'producer-timeout', 'producer-failed', 'producer-output-missing',
                          'producer-codegen-failure', 'producer-resource-limit'}
@@ -106,11 +106,11 @@ def load_override(paths, run_sha):
     for path in paths:
         report = json.loads(path.read_text())
         if report.get('measurement_run_sha256') != run_sha:
-            raise ValueError('Supplementary review is not bound to this fresh measurement run: ' + str(path))
+            raise ValueError('Additional review is not bound to this fresh measurement run: ' + str(path))
         for row in report['rows']:
             key = row['cohort'], row['id'], row['effect']
             if key in rows:
-                raise ValueError('Conflicting supplementary evidence: ' + repr(key))
+                raise ValueError('Conflicting additional evidence: ' + repr(key))
             rows[key] = {**row, 'review_file': str(path), 'review_sha256': sha(path)}
     return rows
 
@@ -122,7 +122,7 @@ def summarize(args):
         review_identity = json.loads((args.reviews / 'review-provenance.json').read_text())
         if review_identity.get('measurement_run_sha256') != run_sha:
             raise ValueError('Reviews belong to a different measurement run')
-    overrides = load_override(args.supplement_review, run_sha)
+    overrides = load_override(args.additional_review, run_sha)
     rows = []
     for collection in plan['collections']:
         cohort = collection['cohort']
@@ -179,7 +179,7 @@ def summarize(args):
             if override:
                 for key in ('source_sha256', 'producer_sha256', 'final_sha256'):
                     if override.get(key) != row[key]:
-                        raise ValueError('Supplementary review output mismatch: ' + key)
+                        raise ValueError('Additional review output mismatch: ' + key)
                 row.update(override)
                 if row['retention_status'] == 'baseline-unavailable':
                     # Explicit independent C diagnostics, never native timeout,
@@ -216,7 +216,7 @@ def summarize(args):
          'all_effects_pair_statuses': {effect: dict(Counter(
              e['producer'] + ':' + e['retention'] for r in selected
              if (e := r.get('all_effects', {}).get(effect)) is not None)) for effect in PRIMARY},
-         'scope': 'Supplementary configurations, excluded from the six primary rows; initial per-effect observations are not a claim that every combined effect was retained.'}
+         'scope': 'Additional configurations, excluded from the six primary rows; initial per-effect observations are not a claim that every combined effect was retained.'}
         for cohort in ('legacy-innerpar', 'combined')
         if (selected := [r for r in rows if r['cohort'] == cohort])]
     args.output.mkdir(parents=True, exist_ok=True)
@@ -229,7 +229,7 @@ def main():
     parser.add_argument('--plan', type=Path, required=True)
     parser.add_argument('--raw', type=Path, required=True)
     parser.add_argument('--reviews', type=Path, required=True)
-    parser.add_argument('--supplement-review', type=Path, action='append', default=[])
+    parser.add_argument('--additional-review', type=Path, action='append', default=[])
     parser.add_argument('--output', type=Path, required=True)
     summarize(parser.parse_args())
 

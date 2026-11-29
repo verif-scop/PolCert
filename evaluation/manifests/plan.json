@@ -25,12 +25,12 @@
       "result_directory": "standard-parallel"
     },
     {
-      "cohort": "iss-supplement",
+      "cohort": "iss-additional",
       "distinct_sources": 11,
-      "manifest": "iss-supplement.json",
-      "manifest_sha256": "8c19234f9069a6a18f9da13c569628f81c0c1bc2af178547793defcecb3e7561",
+      "manifest": "iss-additional.json",
+      "manifest_sha256": "b6296f27a9253051f22ad3c1bfaef2b88856b6ea792e7d10cac36e69b7b35797",
       "pairs": 55,
-      "result_directory": "iss-supplement"
+      "result_directory": "iss-additional"
     },
     {
       "cohort": "primary-diamond",
@@ -65,12 +65,12 @@
       "result_directory": "legacy-innerpar"
     },
     {
-      "cohort": "diamond-supplement",
+      "cohort": "diamond-additional",
       "distinct_sources": 3,
-      "manifest": "diamond-supplement.json",
-      "manifest_sha256": "a7a3c0b8fc410aa6356d09be0d534720e92254289879eb844961100d6589f09c",
+      "manifest": "diamond-additional.json",
+      "manifest_sha256": "af96b918cd2e6dfb326e8d32ff551f0265f36ee9f3993656b524db6fd8560506",
       "pairs": 3,
-      "result_directory": "diamond-supplement"
+      "result_directory": "diamond-additional"
     },
     {
       "cohort": "combined",
@@ -87,7 +87,7 @@
   ],
   "historical_pairs": 489,
   "iss_baseline_policy": "Native implicit defaults are made explicit: tiling, smart fusion, no intratile scheduling, no vectorization, no unroll-and-jam, no parallelization, and no diamond tiling. Other variants retain their requested route. Only --pluto-compat is native-only; ISS baseline diagnostics omit --dumpscop and add --moredebug.",
-  "iss_supplement_pairs": 55,
+  "iss_additional_pairs": 55,
   "kernel_unit": "distinct source_sha256 within the reported cohort/effect",
   "native_seconds": 900,
   "native_workers": 2,

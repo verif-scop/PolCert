@@ -32,7 +32,7 @@ These alternatives are not additional benchmarks.
 
 ## Evaluation Inputs from Pluto's ISS Tests
 
-The `iss-supplement` evaluation cohort uses the following inputs in addition
+The `iss-additional` evaluation cohort uses the following inputs in addition
 to the reverse fixtures. Each is a computation from Pluto's `test/`
 directory on which Pluto's `--iss` performs a split.
 

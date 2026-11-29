@@ -37,7 +37,7 @@ A test pair consists of a source kernel and an optimization configuration.
 A kernel can appear under several configurations. Retention comparisons
 count pairs for which Pluto actually produces the requested effect.
 
-Inputs come from the loop corpus, Pluto tests, and supplementary polyhedral
+Inputs come from the loop corpus, Pluto tests, and additional polyhedral
 examples. [`plan.json`](../evaluation/manifests/plan.json) groups them into
 cohorts:
 
@@ -46,8 +46,8 @@ cohorts:
 | `primary-affine` | Affine reordering |
 | `primary-rectangular` | One-level rectangular tiling |
 | `primary-two-level` | Two-level tiling |
-| `primary-diamond`, `diamond-supplement` | Diamond tiling on the common corpus and supplementary inputs |
-| `primary-iss`, `iss-supplement` | Domain splitting |
+| `primary-diamond`, `diamond-additional` | Diamond tiling on the common corpus and additional inputs |
+| `primary-iss`, `iss-additional` | Domain splitting |
 | `standard-parallel` | Parallel iteration groups |
 | `legacy-innerpar` | Inner-parallel selection using the alternative producer policy |
 | `combined` | Selected combinations of transformations |
@@ -73,7 +73,7 @@ Paths below are relative to the chosen output directory:
 | `reviews/<cohort>/cases/<case>/effect-analysis.json` | Observed effects and retention classifications |
 | `trace-comparison.json`, `analysis-run.json` in that review case | Sample comparisons and observer status |
 | `reviews/<cohort>/parallel/` | Parallel-group membership comparisons |
-| `iss-review/review.json` | Split-partition review for `iss-supplement` |
+| `iss-review/review.json` | Split-partition review for `iss-additional` |
 
 The generic observer compares instruction and access order on bounded
 executions. Tiling requires matching tile grouping on samples that cross a

@@ -96,3 +96,8 @@ state of `main` is commit `ca1ae319` (2026-09-07). The version is recorded in
 - The user guide, flag guide, testing guide, pipeline guide, and proof reading
   guide describe the changes above.
 - New: [doc/FUTURE_WORK_MEMOIZATION.md](doc/FUTURE_WORK_MEMOIZATION.md).
+- Evaluation identifiers changed: the two additional cohorts are now
+  `iss-additional` and `diamond-additional` (manifests, result directories, and
+  the `iss_additional_pairs` key of `evaluation/manifests/plan.json`), and
+  `summarize_paired_retention.py` takes `--additional-review` for its extra
+  review files. Result directories of earlier runs keep their old names.
