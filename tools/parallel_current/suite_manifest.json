@@ -31,11 +31,14 @@
       "stderr_absent_needles": ["[alarm]", "status=skipped"]
     },
     {
-      "name": "explicit-innerpar-unsafe-proposal-stays-rejected",
+      "name": "explicit-innerpar-without-proposal-stays-sequential",
       "fixture": "wavefront",
       "args": ["--pluto-compat", "--parallel", "--innerpar", "--parallel-strict", "--smartfuse", "--nointratileopt", "--noprevector", "--nounrolljam", "--nodiamond-tile"],
-      "expect": "failure",
-      "needle": "reason=no-certifiable-dimension"
+      "expect": "success",
+      "needles": ["((N + 31) / 32)"],
+      "absent_needles": ["parallel for"],
+      "stderr_needles": ["status=skipped source=pluto-hint reason=no-certifiable-dimension", "[tiling-validation] route=permutable-band"],
+      "stderr_absent_needles": ["[alarm]", "status=rejected", "status=accepted"]
     },
     {
       "name": "parallel-hint-preserves-sequential-phase",
